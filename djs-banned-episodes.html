@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ's banned episodes — Lek App</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #151a24;
+    --surface-hover: #1e2533;
+    --border: #2a3346;
+    --accent: #ff2e55;
+    --accent-soft: rgba(255, 46, 85, 0.16);
+    --lek-blue: #3b82f6;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --warn: #f59e0b;
+    --ok: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .lek-badge {
+    background: linear-gradient(135deg, var(--lek-blue), var(--accent));
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    letter-spacing: 0.5px;
+  }
+  .brand h1 {
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .ban-banner {
+    background: var(--accent-soft);
+    border: 1px solid rgba(255, 46, 85, 0.4);
+    color: #fda4af;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: radial-gradient(circle at 25% 25%, #2b1224, #090c12 75%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px;
+    overflow: hidden;
+  }
+  .stage-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+  }
+  .live-pill {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+  .country-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .country-tag {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: #e2e8f0;
+  }
+  .stage-center {
+    text-align: center;
+    z-index: 2;
+    max-width: 90%;
+    margin: 0 auto;
+  }
+  .trigger-badge {
+    display: inline-block;
+    background: #dc2626;
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    letter-spacing: 0.4px;
+  }
+  .sign-card {
+    background: #fff;
+    color: #111827;
+    font-weight: 900;
+    font-size: 24px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    display: inline-block;
+    border: 4px solid #ef4444;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    margin-bottom: 10px;
+  }
+  .sign-card span { color: #dc2626; }
+  .caption-box {
+    background: rgba(0, 0, 0, 0.72);
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #f8fafc;
+    min-height: 46px;
+  }
+  .visualizer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    height: 36px;
+    z-index: 2;
+  }
+  .bar {
+    width: 6px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: height 0.12s ease;
+  }
+  .controls {
+    padding: 16px 18px;
+    border-top: 1px solid var(--border);
+  }
+  .video-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .video-meta {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-hover);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #fda4af;
+  }
+  .scrubber-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+  }
+  .section-pad { padding: 16px 18px; }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .soundboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+  }
+  .quote-btn {
+    text-align: left;
+    padding: 9px 11px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .quote-time {
+    display: block;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .transcript-list {
+    max-height: 240px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .t-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+  }
+  .t-item:hover, .t-item.current {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .t-time {
+    color: var(--accent);
+    font-weight: 700;
+    font-family: monospace;
+    flex-shrink: 0;
+  }
+  .sidebar { display: flex; flex-direction: column; gap: 18px; }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .ep-list { display: flex; flex-direction: column; gap: 10px; }
+  .ep-card {
+    padding: 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    cursor: pointer;
+  }
+  .ep-card:hover, .ep-card.selected {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+  }
+  .ep-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .ep-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .ep-reason { font-size: 12px; color: #cbd5e1; }
+  .comment-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  input[type="text"], input[type="file"] {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    flex: 1;
+  }
+  .comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .comment-item {
+    background: rgba(255,255,255,0.03);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .local-video-player {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+    background: #000;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="lek-badge">LEK APP</div>
+    <h1>DJ's banned episodes</h1>
+  </div>
+  <div class="ban-banner">Banned in 4+ Asian-Oceanian Countries: Kemalya • Petland • Indonesia • Papua New Guinea</div>
+</header>
+
+<div class="container">
+  <div class="main-col" style="display:flex;flex-direction:column;gap:18px;">
+    <div class="card">
+      <div class="stage" id="stage">
+        <video id="localVideo" class="local-video-player" controls></video>
+        <div class="stage-top" id="stageTop">
+          <span class="live-pill" id="stageBadge">Catalyst Episode • Audio Active</span>
+          <div class="country-tags" id="stageCountries">
+            <span class="country-tag">Kemalya</span>
+            <span class="country-tag">Petland</span>
+            <span class="country-tag">Indonesia</span>
+            <span class="country-tag">Papua New Guinea</span>
+          </div>
+        </div>
+        <div class="stage-center" id="stageCenter">
+          <div class="trigger-badge" id="triggerBadge">TRIGGER EPISODE THAT SPARKED THE BAN</div>
+          <div class="sign-card" id="signCard">I <span>HATE</span> DJ</div>
+          <div class="caption-box" id="captionBox">"Okay so I literally just woke up about 5 minutes ago, I got on YouTube and the first thing that I see is this: DJ Loves Turbo is a liar!"</div>
+        </div>
+        <div class="visualizer" id="visualizer"></div>
+      </div>
+
+      <div class="controls">
+        <div class="video-title" id="epTitle">I Got Exposed..</div>
+        <div class="video-meta" id="epMeta">256K views • 1d ago • Runtime 19:01 • Video ID: k1kVfBn8vTA</div>
+
+        <div class="btn-row">
+          <button class="primary" id="playBtn" onclick="togglePlay()">▶ Play Episode Audio</button>
+          <button id="voiceBtn" class="active" onclick="toggleVoice()">🔊 Voice Synth: ON</button>
+          <button onclick="playBeepBeat()">🎵 Intro Beat</button>
+          <button onclick="stopAudio()">⏹ Stop Audio</button>
+        </div>
+
+        <div class="scrubber-wrap">
+          <span id="timeCur">00:00</span>
+          <input type="range" id="scrubber" min="0" max="1141" value="0" oninput="scrubTo(this.value)">
+          <span id="timeMax">19:01</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card section-pad">
+      <div class="section-title">
+        <span>"I Got Exposed.." Viral Quote Soundboard</span>
+        <span style="font-size:12px;color:var(--muted);">Click any clip to hear spoken audio + beat</span>
+      </div>
+      <div class="soundboard" id="soundboard"></div>
+    </div>
+
+    <div class="card section-pad">
+      <div class="section-title">
+        <span>Timestamped Transcript Scrubber (k1kVfBn8vTA)</span>
+        <span style="font-size:12px;color:var(--muted);">Click a line to jump & speak</span>
+      </div>
+      <div class="transcript-list" id="transcriptList"></div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="card section-pad">
+      <div class="section-title">
+        <span>Banned Episode Archive</span>
+        <span id="epCount" style="font-size:12px;color:var(--muted);">5 episodes</span>
+      </div>
+      <div class="filter-bar" id="filterBar">
+        <button class="active" onclick="setFilter('All', this)">All (4+ Countries)</button>
+        <button onclick="setFilter('Kemalya', this)">Kemalya</button>
+        <button onclick="setFilter('Petland', this)">Petland</button>
+        <button onclick="setFilter('Indonesia', this)">Indonesia</button>
+        <button onclick="setFilter('Papua New Guinea', this)">Papua New Guinea</button>
+      </div>
+      <div class="ep-list" id="epList"></div>
+    </div>
+
+    <div class="card section-pad">
+      <div class="section-title"><span>Upload Local Episode File</span></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Load a local MP4/WebM/MP3 file into the Lek player.</p>
+      <input type="file" accept="video/*,audio/*" onchange="loadLocalFile(event)">
+    </div>
+
+    <div class="card section-pad">
+      <div class="section-title"><span>Lek Ban Watch Comments</span></div>
+      <form class="comment-form" onsubmit="addComment(event)">
+        <input type="text" id="commentInput" placeholder="Add a note about the ban..." required>
+        <button type="submit" class="primary">Post</button>
+      </form>
+      <div class="comment-list" id="commentList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const transcriptData = [
+  { sec: 0, time: "00:00", text: "Okay so I literally just woke up about 5 minutes ago, I got on YouTube and the first thing that I see is this: DJ Loves Turbo is a liar!" },
+  { sec: 18, time: "00:18", text: "The thumbnail says I'm 84 and then she says I'm a liar. I'm not 84 anymore, I'm 85! My birthday was like 3 weeks ago buddy." },
+  { sec: 45, time: "00:45", text: "I am not a beautiful queen bro, don't call me that! YouTuber called DJ Loves Turbo..." },
+  { sec: 131, time: "02:11", text: "This is a picture of my dad, he is currently 122 years old. He was alive to see the third ever president and first person to jump on a trampoline." },
+  { sec: 318, time: "05:18", text: "First of all who is that? That's CJ Joves Burbo! If I looked like that nobody would watch my channel." },
+  { sec: 409, time: "06:49", text: "Wait is that all it is? DJ Loves Turbo turned into a tomato! Bro built up this whole video just for that." },
+  { sec: 457, time: "07:37", text: "Let me guess: What color is my Roblox avatar? Obviously anybody with a brain would say green!" },
+  { sec: 670, time: "11:10", text: "Number one: DJ Loves Turbo punched his grandma. Number two: he also sniffed shoes. Number three: he ate cookies without wiping his mouth off!" },
+  { sec: 792, time: "13:12", text: "The most horrible reason why DJ got exposed is because he doesn't play Roblox anymore. Yeah I did quit Roblox like 3 years ago, but I'm back!" },
+  { sec: 1022, time: "17:02", text: "The Vegan Teacher posted something that says: DJ Loves Turbo stop sending me your silly fans!" },
+  { sec: 1135, time: "18:55", text: "If you're not subscribed make sure you subscribe, I post daily videos. Peace!" }
+];
+
+const episodes = [
+  {
+    id: "k1kVfBn8vTA",
+    title: "I Got Exposed..",
+    views: "256K views",
+    age: "1d ago",
+    runtime: "19:01",
+    durationSec: 1141,
+    sign: 'I <span style="color:#dc2626">HATE</span> DJ',
+    badge: "TRIGGER EPISODE • SPARKED THE BAN",
+    countries: ["Kemalya", "Petland", "Indonesia", "Papua New Guinea"],
+    reason: "Featured the viral 'I HATE DJ' thumbnail and back-to-back expose callouts that triggered broadcast bans across Kemalya, Petland, Indonesia, and Papua New Guinea."
+  },
+  {
+    id: "w1V1LmB0Cl4",
+    title: "I Talked To The SCARIEST AI Bot..",
+    views: "216K views",
+    age: "2d ago",
+    runtime: "25:28",
+    durationSec: 1528,
+    sign: 'AI BOT <span style="color:#dc2626">EXPOSED</span>',
+    badge: "BANNED ARCHIVE #02",
+    countries: ["Kemalya", "Indonesia", "Papua New Guinea"],
+    reason: "Restricted by regional media boards for chaotic AI impersonation segments."
+  },
+  {
+    id: "fvNSkfLoUMs",
+    title: "yes you ARE a BAD YOUTUBER",
+    views: "189K views",
+    age: "5d ago",
+    runtime: "16:42",
+    durationSec: 1002,
+    sign: 'BAD <span style="color:#dc2626">YOUTUBER</span>',
+    badge: "BANNED ARCHIVE #03",
+    countries: ["Petland", "Indonesia"],
+    reason: "Pulled in Petland and Indonesia after viral reaction chains."
+  },
+  {
+    id: "GhuH6g4Xrx0",
+    title: "Obviously Lying to the Most Advanced AI",
+    views: "117K views",
+    age: "1w ago",
+    runtime: "14:15",
+    durationSec: 855,
+    sign: '85 YEARS <span style="color:#dc2626">OLD?!</span>',
+    badge: "BANNED ARCHIVE #04",
+    countries: ["Kemalya", "Petland", "Papua New Guinea"],
+    reason: "Flagged for comedic age claims and loud audio spikes."
+  },
+  {
+    id: "archive05",
+    title: "Busting 33 Myths in Roblox Realistic Ragdoll",
+    views: "353K views",
+    age: "2w ago",
+    runtime: "21:10",
+    durationSec: 1270,
+    sign: 'ROBLOX <span style="color:#dc2626">BANNED</span>',
+    badge: "BANNED ARCHIVE #05",
+    countries: ["Kemalya", "Petland", "Indonesia", "Papua New Guinea"],
+    reason: "Blocked across all four Asian-Oceanian territories."
+  }
+];
+
+let currentEp = episodes[0];
+let currentFilter = "All";
+let isPlaying = false;
+let voiceEnabled = true;
+let currentSec = 0;
+let timer = null;
+let audioCtx = null;
+
+const comments = [
+  { user: "LekArchiveMod", text: "Confirmed: 'I Got Exposed..' with the 'I HATE DJ' sign is the exact episode that led to the ban in Kemalya, Petland, Indonesia, and Papua New Guinea." },
+  { user: "TurboWatcher", text: "Timestamp 00:18 where he claims he's 85 years old is wild." }
+];
+
+function initVisualizer() {
+  const vis = document.getElementById("visualizer");
+  vis.innerHTML = "";
+  for (let i = 0; i < 28; i++) {
+    const b = document.createElement("div");
+    b.className = "bar";
+    vis.appendChild(b);
+  }
+}
+
+function animateVisualizer(active) {
+  const bars = document.querySelectorAll(".bar");
+  bars.forEach((b, idx) => {
+    if (!active) {
+      b.style.height = "8px";
+    } else {
+      const h = 8 + Math.floor(Math.random() * 28);
+      b.style.height = h + "px";
+    }
+  });
+}
+
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playBeepBeat() {
+  ensureAudioCtx();
+  const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 523.25];
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = i % 2 === 0 ? "triangle" : "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime + i * 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.14 + 0.13);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + i * 0.14);
+    osc.stop(audioCtx.currentTime + i * 0.14 + 0.14);
+  });
+  animateVisualizer(true);
+  setTimeout(() => { if (!isPlaying) animateVisualizer(false); }, 900);
+}
+
+function speakLine(text) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 1.08;
+  utter.pitch = 1.1;
+  utter.onstart = () => animateVisualizer(true);
+  utter.onend = () => { if (!isPlaying) animateVisualizer(false); };
+  window.speechSynthesis.speak(utter);
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const rem = Math.floor(s % 60);
+  return String(m).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
+}
+
+function updateTranscriptHighlight() {
+  let activeIdx = 0;
+  for (let i = 0; i < transcriptData.length; i++) {
+    if (currentSec >= transcriptData[i].sec) activeIdx = i;
+  }
+  const items = document.querySelectorAll(".t-item");
+  items.forEach((el, idx) => {
+    el.classList.toggle("current", idx === activeIdx && currentEp.id === "k1kVfBn8vTA");
+  });
+  if (currentEp.id === "k1kVfBn8vTA") {
+    document.getElementById("captionBox").textContent = '"' + transcriptData[activeIdx].text + '"';
+  }
+}
+
+function togglePlay() {
+  const localVid = document.getElementById("localVideo");
+  if (localVid.style.display === "block") {
+    if (localVid.paused) localVid.play(); else localVid.pause();
+    return;
+  }
+  isPlaying = !isPlaying;
+  const btn = document.getElementById("playBtn");
+  if (isPlaying) {
+    btn.textContent = "⏸ Pause Episode Audio";
+    playBeepBeat();
+    if (currentEp.id === "k1kVfBn8vTA") {
+      const active = transcriptData.slice().reverse().find(t => currentSec >= t.sec) || transcriptData[0];
+      speakLine(active.text);
+    } else {
+      speakLine("Now playing banned archive episode: " + currentEp.title + ". " + currentEp.reason);
+    }
+    timer = setInterval(() => {
+      currentSec++;
+      if (currentSec >= currentEp.durationSec) currentSec = 0;
+      document.getElementById("scrubber").value = currentSec;
+      document.getElementById("timeCur").textContent = formatTime(currentSec);
+      animateVisualizer(true);
+      if (currentEp.id === "k1kVfBn8vTA") {
+        const hit = transcriptData.find(t => t.sec === currentSec);
+        if (hit) speakLine(hit.text);
+        updateTranscriptHighlight();
+      }
+    }, 1000);
+  } else {
+    btn.textContent = "▶ Play Episode Audio";
+    clearInterval(timer);
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    animateVisualizer(false);
+  }
+}
+
+function stopAudio() {
+  isPlaying = false;
+  clearInterval(timer);
+  document.getElementById("playBtn").textContent = "▶ Play Episode Audio";
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  animateVisualizer(false);
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById("voiceBtn");
+  btn.textContent = voiceEnabled ? "🔊 Voice Synth: ON" : "🔇 Voice Synth: OFF";
+  btn.classList.toggle("active", voiceEnabled);
+  if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function scrubTo(val) {
+  currentSec = Number(val);
+  document.getElementById("timeCur").textContent = formatTime(currentSec);
+  updateTranscriptHighlight();
+}
+
+function jumpToQuote(sec, text) {
+  selectEpisode(episodes[0]);
+  currentSec = sec;
+  document.getElementById("scrubber").value = sec;
+  document.getElementById("timeCur").textContent = formatTime(sec);
+  document.getElementById("captionBox").textContent = '"' + text + '"';
+  updateTranscriptHighlight();
+  playBeepBeat();
+  speakLine(text);
+}
+
+function renderSoundboard() {
+  const sb = document.getElementById("soundboard");
+  sb.innerHTML = transcriptData.slice(0, 8).map(item => `
+    <button class="quote-btn" onclick="jumpToQuote(${item.sec}, ${JSON.stringify(item.text)})">
+      <span class="quote-time">▶ ${item.time}</span>
+      ${item.text.slice(0, 58)}...
+    </button>
+  `).join("");
+}
+
+function renderTranscript() {
+  const list = document.getElementById("transcriptList");
+  list.innerHTML = transcriptData.map(item => `
+    <div class="t-item" onclick="jumpToQuote(${item.sec}, ${JSON.stringify(item.text)})">
+      <span class="t-time">${item.time}</span>
+      <span>${item.text}</span>
+    </div>
+  `).join("");
+}
+
+function selectEpisode(ep) {
+  stopAudio();
+  const localVid = document.getElementById("localVideo");
+  localVid.style.display = "none";
+  localVid.pause();
+  document.getElementById("stageTop").style.display = "flex";
+  document.getElementById("stageCenter").style.display = "block";
+  document.getElementById("visualizer").style.display = "flex";
+
+  currentEp = ep;
+  currentSec = 0;
+  document.getElementById("epTitle").textContent = ep.title;
+  document.getElementById("epMeta").textContent = `${ep.views} • ${ep.age} • Runtime ${ep.runtime} • Video ID: ${ep.id}`;
+  document.getElementById("triggerBadge").textContent = ep.badge;
+  document.getElementById("signCard").innerHTML = ep.sign;
+  document.getElementById("captionBox").textContent = ep.id === "k1kVfBn8vTA"
+    ? '"' + transcriptData[0].text + '"'
+    : ep.reason;
+  document.getElementById("scrubber").max = ep.durationSec;
+  document.getElementById("scrubber").value = 0;
+  document.getElementById("timeCur").textContent = "00:00";
+  document.getElementById("timeMax").textContent = ep.runtime;
+  document.getElementById("stageCountries").innerHTML = ep.countries.map(c => `<span class="country-tag">${c}</span>`).join("");
+  renderEpisodes();
+}
+
+function setFilter(country, btn) {
+  currentFilter = country;
+  document.querySelectorAll("#filterBar button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderEpisodes();
+}
+
+function renderEpisodes() {
+  const list = document.getElementById("epList");
+  const filtered = currentFilter === "All"
+    ? episodes
+    : episodes.filter(e => e.countries.includes(currentFilter));
+  document.getElementById("epCount").textContent = `${filtered.length} episode${filtered.length === 1 ? "" : "s"}`;
+  list.innerHTML = filtered.map(ep => `
+    <div class="ep-card ${ep.id === currentEp.id ? "selected" : ""}" onclick='selectEpisode(${JSON.stringify(ep)})'>
+      <div class="ep-top">
+        <span>${ep.runtime} • ${ep.views}</span>
+        <span>${ep.countries.length} countries</span>
+      </div>
+      <div class="ep-name">${ep.title}</div>
+      <div class="ep-reason">${ep.reason}</div>
+    </div>
+  `).join("");
+}
+
+function loadLocalFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  stopAudio();
+  const url = URL.createObjectURL(file);
+  const localVid = document.getElementById("localVideo");
+  localVid.src = url;
+  localVid.style.display = "block";
+  document.getElementById("stageTop").style.display = "none";
+  document.getElementById("stageCenter").style.display = "none";
+  document.getElementById("visualizer").style.display = "none";
+  document.getElementById("epTitle").textContent = file.name;
+  document.getElementById("epMeta").textContent = "Local Uploaded File • Lek Player";
+  localVid.play();
+}
+
+function renderComments() {
+  const list = document.getElementById("commentList");
+  list.innerHTML = comments.map(c => `
+    <div class="comment-item"><strong>@${c.user}:</strong> ${c.text}</div>
+  `).join("");
+}
+
+function addComment(e) {
+  e.preventDefault();
+  const input = document.getElementById("commentInput");
+  if (!input.value.trim()) return;
+  comments.unshift({ user: "LekUser", text: input.value.trim() });
+  input.value = "";
+  renderComments();
+}
+
+initVisualizer();
+renderSoundboard();
+renderTranscript();
+renderEpisodes();
+renderComments();
+</script>
+</body>
+</html>
